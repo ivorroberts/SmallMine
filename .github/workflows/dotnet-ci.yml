@@ -1,0 +1,28 @@
+name: dotnet-ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore API
+        run: dotnet restore src/api/EmergencyDuress.Api.csproj
+
+      - name: Build API
+        run: dotnet build src/api/EmergencyDuress.Api.csproj --configuration Release --no-restore
+
+      - name: Test API
+        run: dotnet test tests/EmergencyDuress.Api.Tests/EmergencyDuress.Api.Tests.csproj --configuration Release --no-build --verbosity normal
